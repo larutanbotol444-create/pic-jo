@@ -711,6 +711,16 @@ function render(){
  const dcv=document.getElementById('dcv');
  if(dcv){const dst=S.ostate;redrawCanvas(dcv,dst&&dst.strokes||[]);if(dst&&dst.order&&dst.order[dst.oi]===MYID)wireCanvas(dcv)}
 }
+function heartbeat(){
+ try{
+  if(!sb)return;
+  const k='picjo_hb',last=+localStorage.getItem(k)||0;
+  if(Date.now()-last<6*3600*1000)return;
+  sb.from('picjo_heartbeat').upsert({id:1,last_seen:new Date().toISOString()}).then(r=>{if(r&&!r.error){try{localStorage.setItem(k,String(Date.now()))}catch(e){}}}).catch(()=>{});
+ }catch(e){}
+}
+heartbeat();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)heartbeat()});
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
